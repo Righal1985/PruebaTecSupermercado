@@ -1,0 +1,36 @@
+services:
+  pruebatecsupermercado:
+    build: ./PruebaTecSupermercado
+    mem_limit: 512m
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://pruebatecsuper:5432/PTSuper_db?sslmode=disable
+      DB_USER_NAME: postgres
+      DB_PASSWORD: Agus281119
+      DB_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+    restart: always
+    depends_on:
+      pruebatecsuper:
+        condition: service_healthy
+
+  pruebatecsuper:
+    image: postgres:15-alpine
+    container_name: postgres_supermercado
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: PTSuper_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Agus281119
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d PTSuper_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
